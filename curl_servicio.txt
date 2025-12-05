@@ -1,0 +1,1 @@
+curl --location 'http://localhost:8080/api/employee?nombres=Juan&apellidos=Gutierrez&tipoDocumento=CC&numeroDocumento=123456789&fechaNacimiento=2006-05-14&fechaVinculacionCompania=2020-08-01&cargo=Analista%20de%20Sistemas&salario=3500000'

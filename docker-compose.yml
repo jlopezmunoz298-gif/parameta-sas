@@ -1,0 +1,52 @@
+version: "3.9"
+
+
+services:
+  bd_parametra_sas:
+    image: mysql:8.0
+    container_name: parameta-bd-container
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpass
+      MYSQL_DATABASE: parametadb
+      MYSQL_USER: parameta
+      MYSQL_PASSWORD: "123456"
+    ports:
+      - "3307:3306"
+    healthcheck:
+      test: [ "CMD-SHELL", "mysqladmin ping -h localhost -uroot -prootpass --silent" ]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    volumes:
+      - parameta-volume:/var/lib/mysql
+    networks:
+      - spring-network
+
+  parameta:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: parameta-image
+    container_name: parameta-container
+    depends_on:
+      bd_parametra_sas:
+        condition: service_healthy
+    environment:
+      PORT: 8080
+      # === DB ===
+      DB_HOST: bd_parametra_sas
+      DB_PORT: 3306
+      DB_NAME: parametadb
+      DB_USER: parameta
+      DB_PASSWORD: "123456"
+    ports:
+      - "8080:8080"
+    networks:
+      - spring-network
+
+volumes:
+  parameta-volume:
+
+networks:
+  spring-network:
